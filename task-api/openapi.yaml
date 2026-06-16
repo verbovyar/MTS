@@ -1,0 +1,121 @@
+openapi: 3.0.3
+info:
+  title: Task API
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /tasks:
+    post:
+      operationId: createTask
+      description: Creates a new task.
+      x-description: Saves the task in memory.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      responses:
+        '200':
+          description: Created task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+
+    get:
+      operationId: listTasks
+      description: Returns all tasks.
+      x-description: Reads tasks from in-memory storage.
+      responses:
+        '200':
+          description: Task list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+
+    put:
+      operationId: updateTask
+      description: Updates an existing task.
+      x-description: Replaces the task stored by its id.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Task'
+      responses:
+        '200':
+          description: Updated task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+
+  /tasks/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      operationId: getTask
+      description: Returns one task by id.
+      x-description: Reads one task from in-memory storage.
+      responses:
+        '200':
+          description: Found task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+
+    delete:
+      operationId: deleteTask
+      description: Deletes a task by id.
+      x-description: Removes the task from in-memory storage.
+      responses:
+        '204':
+          description: Task was deleted.
+
+components:
+  schemas:
+    Task:
+      type: object
+      required:
+        - id
+        - title
+        - done
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        done:
+          type: boolean
+
+    CreateTaskRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+
+    TaskList:
+      type: object
+      required:
+        - tasks
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'

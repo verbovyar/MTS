@@ -1,0 +1,86 @@
+diff --git a/gen/gen_operation.go b/gen/gen_operation.go
+index 91bce54..ab4b128 100644
+--- a/gen/gen_operation.go
++++ b/gen/gen_operation.go
+@@ -29,5 +29,6 @@ func (g *Generator) generateOperation(ctx *genctx, webhookName string, spec *ope
+-		Name:        opName,
+-		Summary:     spec.Summary,
+-		Description: spec.Description,
+-		Deprecated:  spec.Deprecated,
+-		Spec:        spec,
++		Name:         opName,
++		Summary:      spec.Summary,
++		Description:  spec.Description,
++		XDescription: spec.XDescription,
++		Deprecated:   spec.Deprecated,
++		Spec:         spec,
+diff --git a/gen/ir/operation.go b/gen/ir/operation.go
+index bb05aa6..f3eaf13 100644
+--- a/gen/ir/operation.go
++++ b/gen/ir/operation.go
+@@ -20,0 +21 @@ type Operation struct {
++	XDescription   string
+@@ -86,0 +88,7 @@ func (op Operation) GoDoc() []string {
++	if op.XDescription != "" {
++		if doc != "" {
++			doc += "\n\n"
++		}
++		doc += "x-description: " + op.XDescription
++	}
++
+diff --git a/gen/ir/operation_x_description_test.go b/gen/ir/operation_x_description_test.go
+new file mode 100644
+index 0000000..cd0482e
+--- /dev/null
++++ b/gen/ir/operation_x_description_test.go
+@@ -0,0 +1,21 @@
++package ir
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestOperationGoDocWithXDescription(t *testing.T) {
++	op := Operation{
++		Description:  "Public operation description.",
++		XDescription: "Extra description from extension.",
++	}
++
++	doc := strings.Join(op.GoDoc(), "\n")
++	if !strings.Contains(doc, op.Description) {
++		t.Fatalf("standard description is missing: %q", doc)
++	}
++	if !strings.Contains(doc, "x-description: "+op.XDescription) {
++		t.Fatalf("x-description is missing: %q", doc)
++	}
++}
+diff --git a/openapi/operation.go b/openapi/operation.go
+index 8ec5c51..cc83080 100644
+--- a/openapi/operation.go
++++ b/openapi/operation.go
+@@ -29,0 +30 @@ type Operation struct {
++	XDescription        string
+diff --git a/openapi/parser/parse_path_item.go b/openapi/parser/parse_path_item.go
+index 90b5adc..eed7fb2 100644
+--- a/openapi/parser/parse_path_item.go
++++ b/openapi/parser/parse_path_item.go
+@@ -27,0 +28 @@ const (
++	xDescription        = "x-description"
+@@ -156,0 +158,5 @@ func (p *parser) parseOp(
++	err = p.parseXDescription(spec.Common, &op.XDescription)
++	if err != nil {
++		return nil, errors.Wrap(err, xDescription)
++	}
++
+@@ -263,0 +270,10 @@ func (p *parser) parseOperationGroup(common jsonschema.OpenAPICommon, operationG
++
++func (p *parser) parseXDescription(common jsonschema.OpenAPICommon, description *string) error {
++	if ex, ok := common.Extensions[xDescription]; ok {
++		if err := ex.Decode(description); err != nil {
++			return errors.Wrap(err, "unmarshal value")
++		}
++	}
++
++	return nil
++}
